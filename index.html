@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Count - Pemilihan Ketua Muda-Mudi RT 05 Tempelan 2027-2031</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, #1e293b, #0f172a 60%, #020617);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(30, 41, 59, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .pulse-dot {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+
+  <div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span id="statusText">Mode Simulasi Aktif</span>
+        </div>
+        <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-200 to-indigo-300 bg-clip-text text-transparent">
+          PEMILIHAN KETUA MUDA-MUDI
+        </h1>
+        <p class="text-slate-400 text-sm md:text-base mt-1">RT 05 Tempelan, Banguntapan • Periode 2027–2031</p>
+      </div>
+
+      <!-- Navigasi Tab -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchTab('live')" id="tab-live" class="px-4 py-2 rounded-xl text-sm font-semibold bg-sky-500 text-white shadow-lg shadow-sky-500/25 transition">
+          Live Result
+        </button>
+        <button onclick="switchTab('form')" id="tab-form" class="px-4 py-2 rounded-xl text-sm font-semibold glass text-slate-300 hover:text-white transition">
+          Buka Form Vote
+        </button>
+        <button onclick="switchTab('settings')" id="tab-settings" class="px-4 py-2 rounded-xl text-sm font-semibold glass text-slate-300 hover:text-white transition">
+          Pengaturan
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: LIVE RESULT -->
+    <main id="section-live">
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="glass rounded-2xl p-5">
+          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Total DPT</p>
+          <p id="statDpt" class="text-3xl md:text-4xl font-extrabold mt-2 text-white">24</p>
+          <p class="text-xs text-slate-500 mt-1">Daftar Pemilih Tetap</p>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Suara Masuk</p>
+          <p id="statVotes" class="text-3xl md:text-4xl font-extrabold mt-2 text-sky-400">0</p>
+          <p id="lastUpdated" class="text-xs text-slate-500 mt-1">Update: -</p>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Belum Memilih</p>
+          <p id="statRemaining" class="text-3xl md:text-4xl font-extrabold mt-2 text-amber-400">24</p>
+          <p class="text-xs text-slate-500 mt-1">Menunggu partisipasi</p>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Partisipasi</p>
+          <p id="statPercent" class="text-3xl md:text-4xl font-extrabold mt-2 text-emerald-400">0%</p>
+          <div class="w-full bg-slate-700/60 rounded-full h-2 mt-2 overflow-hidden">
+            <div id="progressBar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-2 rounded-full transition-all duration-700" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Area Grafik & Peringkat -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Grafik Utama -->
+        <div class="glass rounded-2xl p-6 lg:col-span-2 flex flex-col">
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+            <h2 class="text-lg font-bold text-white">Grafik Perolehan Suara</h2>
+            <div class="flex gap-2">
+              <button onclick="fetchData()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition">
+                ↻ Refresh
+              </button>
+              <button onclick="celebrateWinner()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-90 text-xs font-bold text-white shadow-md transition">
+                🎉 Umumkan Pemenang
+              </button>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[300px]">
+            <canvas id="voteChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Daftar Peringkat Kandidat -->
+        <div class="glass rounded-2xl p-6">
+          <h2 class="text-lg font-bold text-white mb-4">Peringkat Sementara</h2>
+          <div id="leaderboard" class="space-y-4">
+            <!-- Diisi otomatis oleh JavaScript -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: FORM VOTE -->
+    <section id="section-form" class="hidden">
+      <div class="glass rounded-2xl p-6 text-center">
+        <h2 class="text-xl font-bold mb-2">Formulir Pemilihan Ketua Muda-Mudi</h2>
+        <p class="text-slate-400 text-sm mb-6">Silakan gunakan tombol di bawah ini untuk memberikan suara Anda melalui Google Form resmi.</p>
+        <a id="formLinkBtn" href="https://docs.google.com/forms/d/1vB4zrOi8F6_oRLhDKRdw57SDjvIHBesKOj9euZeJqGM/viewform" target="_blank"
+          class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:opacity-90 font-bold text-white shadow-lg shadow-sky-500/25 transition">
+          Buka Google Form Pemilihan ↗
+        </a>
+        <div class="mt-6 text-xs text-slate-500">
+          *Pastikan Anda sudah login akun Google dan hanya dapat memberikan suara sebanyak 1 kali.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PENGATURAN ADMIN -->
+    <section id="section-settings" class="hidden">
+      <div class="glass rounded-2xl p-6 max-w-2xl mx-auto">
+        <h2 class="text-xl font-bold mb-4">Pengaturan Koneksi Spreadsheet</h2>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-300 mb-1">URL Google Apps Script (Web App API)</label>
+            <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-500" />
+            <p class="text-xs text-slate-500 mt-1">Kosongkan jika ingin mencoba dalam Mode Simulasi.</p>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-300 mb-1">Total DPT (Jumlah Pemilih)</label>
+            <input id="dptInput" type="number" value="24"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-500" />
+          </div>
+          <div class="flex gap-3 pt-2">
+            <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition">
+              Simpan & Hubungkan
+            </button>
+            <button onclick="simulateRandomVote()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition">
+              + Simulasi 1 Suara
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Konfigurasi awal
+    let apiUrl = localStorage.getItem('voting_api_url') || '';
+    let totalDpt = parseInt(localStorage.getItem('voting_total_dpt') || '24', 10);
+    let voteChart = null;
+
+    // Data simulasi awal jika API belum dipasang
+    let simData = [
+      { name: 'Kandidat 01', votes: 8 },
+      { name: 'Kandidat 02', votes: 6 },
+      { name: 'Kandidat 03', votes: 4 }
+    ];
+
+    const colors = ['#38bdf8', '#818cf8', '#34d399', '#fbbf24', '#f87171', '#c084fc'];
+
+    document.getElementById('apiUrlInput').value = apiUrl;
+    document.getElementById('dptInput').value = totalDpt;
+
+    function switchTab(tab) {
+      ['live', 'form', 'settings'].forEach(t => {
+        document.getElementById('section-' + t).classList.add('hidden');
+        const btn = document.getElementById('tab-' + t);
+        btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold glass text-slate-300 hover:text-white transition';
+      });
+      document.getElementById('section-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-sky-500 text-white shadow-lg shadow-sky-500/25 transition';
+    }
+
+    function saveSettings() {
+      apiUrl = document.getElementById('apiUrlInput').value.trim();
+      totalDpt = parseInt(document.getElementById('dptInput').value, 10) || 24;
+      localStorage.setItem('voting_api_url', apiUrl);
+      localStorage.setItem('voting_total_dpt', totalDpt);
+      switchTab('live');
+      fetchData();
+    }
+
+    function initOrUpdateChart(candidates) {
+      const ctx = document.getElementById('voteChart').getContext('2d');
+      const labels = candidates.map(c => c.name);
+      const data = candidates.map(c => c.votes);
+      const bgColors = candidates.map((_, i) => colors[i % colors.length]);
+
+      if (voteChart) {
+        voteChart.data.labels = labels;
+        voteChart.data.datasets[0].data = data;
+        voteChart.data.datasets[0].backgroundColor = bgColors;
+        voteChart.update();
+      } else {
+        voteChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Jumlah Suara',
+              data: data,
+              backgroundColor: bgColors,
+              borderRadius: 12,
+              borderSkipped: false,
+              barPercentage: 0.65
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+              duration: 900,
+              easing: 'easeOutQuart'
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0f172a',
+                padding: 12,
+                titleFont: { size: 14 },
+                bodyFont: { size: 14, weight: 'bold' }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { color: '#94a3b8', stepSize: 1 },
+                grid: { color: 'rgba(148, 163, 184, 0.1)' }
+              },
+              x: {
+                ticks: { color: '#e2e8f0', font: { weight: 'bold', size: 13 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderUI(candidates, totalVotes, updatedAt, isLive) {
+      const remaining = Math.max(0, totalDpt - totalVotes);
+      const percent = totalDpt > 0 ? Math.min(100, Math.round((totalVotes / totalDpt) * 100)) : 0;
+
+      document.getElementById('statDpt').textContent = totalDpt;
+      document.getElementById('statVotes').textContent = totalVotes;
+      document.getElementById('statRemaining').textContent = remaining;
+      document.getElementById('statPercent').textContent = percent + '%';
+      document.getElementById('progressBar').style.width = percent + '%';
+      document.getElementById('lastUpdated').textContent = 'Update: ' + updatedAt;
+      document.getElementById('statusText').textContent = isLive ? 'Terhubung ke Spreadsheet (Live)' : 'Mode Simulasi Aktif';
+
+      const sorted = [...candidates].sort((a, b) => b.votes - a.votes);
+      const lb = document.getElementById('leaderboard');
+      lb.innerHTML = sorted.map((c, idx) => {
+        const share = totalVotes > 0 ? Math.round((c.votes / totalVotes) * 100) : 0;
+        const barColor = colors[idx % colors.length];
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800">
+            <div class="flex justify-between items-center mb-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold bg-slate-800 text-sky-400">#${idx + 1}</span>
+                <span class="font-bold text-sm text-white">${c.name}</span>
+              </div>
+              <span class="font-extrabold text-sm text-white">${c.votes} <span class="text-xs font-normal text-slate-400">(${share}%)</span></span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+              <div class="h-2 rounded-full transition-all duration-700" style="width: ${share}%; background-color: ${barColor}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      initOrUpdateChart(sorted);
+    }
+
+    async function fetchData() {
+      if (!apiUrl) {
+        const total = simData.reduce((s, c) => s + c.votes, 0);
+        const time = new Date().toLocaleTimeString('id-ID');
+        renderUI(simData, total, time, false);
+        return;
+      }
+
+      try {
+        const res = await fetch(apiUrl + '?t=' + Date.now());
+        const json = await res.json();
+        if (json.status === 'success') {
+          renderUI(json.candidates, json.totalVotes, json.updatedAt, true);
+        }
+      } catch (err) {
+        console.error('Gagal mengambil data:', err);
+        document.getElementById('statusText').textContent = 'Gagal Koneksi API';
+      }
+    }
+
+    function simulateRandomVote() {
+      const idx = Math.floor(Math.random() * simData.length);
+      simData[idx].votes += 1;
+      fetchData();
+    }
+
+    function celebrateWinner() {
+      confetti({
+        particleCount: 120,
+        spread: 80,
+        origin: { y: 0.6 }
+      });
+    }
+
+    // Load pertama & auto-refresh setiap 10 detik
+    fetchData();
+    setInterval(fetchData, 10000);
+  </script>
+</body>
+</html>
