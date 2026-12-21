@@ -2,24 +2,37 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Live Count - Pemilihan Ketua Muda-Mudi RT 05 Tempelan 2027-2031</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
+    html {
+      scroll-behavior: smooth;
+    }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: radial-gradient(circle at top right, #1e293b, #0f172a 60%, #020617);
       color: #f8fafc;
       min-height: 100vh;
+      overflow-x: hidden;
     }
     .glass {
       background: rgba(30, 41, 59, 0.65);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(148, 163, 184, 0.15);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
     }
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 30px -10px rgba(56, 189, 248, 0.18);
+    }
+
+    /* Animasi status live dot */
     .pulse-dot {
       animation: pulse 2s infinite;
     }
@@ -28,115 +41,156 @@
       70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
       100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
-    /* Custom scrollbar untuk daftar suara masuk */
-    .custom-scroll::-webkit-scrollbar { width: 6px; }
+
+    /* Animasi saat di-scroll (Reveal) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px) scale(0.98);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Animasi efek klik / tap tombol */
+    .btn-anim {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-anim:active {
+      transform: scale(0.93);
+    }
+
+    /* Animasi perpindahan tab */
+    .tab-pane {
+      animation: fadeSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animasi item daftar pemilih */
+    .voter-item {
+      animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateX(-10px) scale(0.97); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    /* Custom scrollbar */
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 99px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 99px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="p-4 md:p-8">
+<body class="p-3 sm:p-5 md:p-8">
 
   <div class="max-w-6xl mx-auto">
     <!-- Header (Tetap dipertahankan) -->
-    <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-      <div class="flex items-center gap-4 md:gap-5">
-        <div class="shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-full bg-white/95 p-1.5 shadow-lg shadow-sky-500/15 ring-2 ring-sky-400/30 flex items-center justify-center">
+    <header class="reveal flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 md:mb-8">
+      <div class="flex items-center gap-3 sm:gap-4 md:gap-5 w-full md:w-auto">
+        <div class="shrink-0 w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full bg-white/95 p-1.5 shadow-lg shadow-sky-500/15 ring-2 ring-sky-400/30 flex items-center justify-center transition-transform duration-300 hover:scale-105 hover:rotate-3">
           <img src="LOGO PEMUDA 4K.png" alt="Logo Pemuda Pemudi RT 05 Tempelan" class="w-full h-full object-contain rounded-full" />
         </div>
-        <div>
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-2">
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] sm:text-xs font-semibold mb-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-            <span id="statusText">Mode Simulasi Aktif</span>
+            <span id="statusText" class="truncate">Mode Simulasi Aktif</span>
           </div>
-          <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-200 to-indigo-300 bg-clip-text text-transparent leading-tight">
+          <h1 class="text-xl sm:text-2xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-200 to-indigo-300 bg-clip-text text-transparent leading-tight">
             PEMILIHAN KETUA MUDA-MUDI
           </h1>
-          <p class="text-slate-400 text-sm md:text-base mt-1">RT 05 Tempelan, Banguntapan • Periode 2027–2031</p>
+          <p class="text-slate-400 text-xs sm:text-sm md:text-base mt-0.5 sm:mt-1">RT 05 Tempelan, Banguntapan • Periode 2027–2031</p>
         </div>
       </div>
 
-      <!-- Navigasi Tab -->
-      <div class="flex flex-wrap gap-2">
-        <button onclick="switchTab('live')" id="tab-live" class="px-4 py-2 rounded-xl text-sm font-semibold bg-sky-500 text-white shadow-lg shadow-sky-500/25 transition">
+      <!-- Navigasi Tab (Responsif di HP) -->
+      <div class="grid grid-cols-3 md:flex w-full md:w-auto gap-2">
+        <button onclick="switchTab('live')" id="tab-live" class="btn-anim px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-white shadow-lg shadow-sky-500/25 text-center">
           Live Result
         </button>
-        <button onclick="switchTab('form')" id="tab-form" class="px-4 py-2 rounded-xl text-sm font-semibold glass text-slate-300 hover:text-white transition">
-          Buka Form Vote
+        <button onclick="switchTab('form')" id="tab-form" class="btn-anim px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass text-slate-300 hover:text-white text-center">
+          Form Vote
         </button>
-        <button onclick="switchTab('settings')" id="tab-settings" class="px-4 py-2 rounded-xl text-sm font-semibold glass text-slate-300 hover:text-white transition">
+        <button onclick="switchTab('settings')" id="tab-settings" class="btn-anim px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass text-slate-300 hover:text-white text-center">
           Pengaturan
         </button>
       </div>
     </header>
 
     <!-- TAB 1: LIVE RESULT -->
-    <main id="section-live">
+    <main id="section-live" class="tab-pane">
       <!-- Quick Stats (Tetap dipertahankan) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="glass rounded-2xl p-5">
-          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Total DPT</p>
-          <p id="statDpt" class="text-3xl md:text-4xl font-extrabold mt-2 text-white">35</p>
-          <p class="text-xs text-slate-500 mt-1">Daftar Pemilih Tetap</p>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6">
+        <div class="reveal glass glass-card rounded-2xl p-4 sm:p-5" style="transition-delay: 50ms;">
+          <p class="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider">Total DPT</p>
+          <p id="statDpt" class="text-2xl sm:text-3xl md:text-4xl font-extrabold mt-1.5 sm:mt-2 text-white">35</p>
+          <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Daftar Pemilih Tetap</p>
         </div>
-        <div class="glass rounded-2xl p-5">
-          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Suara Masuk</p>
-          <p id="statVotes" class="text-3xl md:text-4xl font-extrabold mt-2 text-sky-400">0</p>
-          <p id="lastUpdated" class="text-xs text-slate-500 mt-1">Update: -</p>
+        <div class="reveal glass glass-card rounded-2xl p-4 sm:p-5" style="transition-delay: 120ms;">
+          <p class="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider">Suara Masuk</p>
+          <p id="statVotes" class="text-2xl sm:text-3xl md:text-4xl font-extrabold mt-1.5 sm:mt-2 text-sky-400">0</p>
+          <p id="lastUpdated" class="text-[11px] sm:text-xs text-slate-500 mt-1">Update: -</p>
         </div>
-        <div class="glass rounded-2xl p-5">
-          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Belum Memilih</p>
-          <p id="statRemaining" class="text-3xl md:text-4xl font-extrabold mt-2 text-amber-400">35</p>
-          <p class="text-xs text-slate-500 mt-1">Menunggu partisipasi</p>
+        <div class="reveal glass glass-card rounded-2xl p-4 sm:p-5" style="transition-delay: 190ms;">
+          <p class="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider">Belum Memilih</p>
+          <p id="statRemaining" class="text-2xl sm:text-3xl md:text-4xl font-extrabold mt-1.5 sm:mt-2 text-amber-400">35</p>
+          <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Menunggu partisipasi</p>
         </div>
-        <div class="glass rounded-2xl p-5">
-          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Partisipasi</p>
-          <p id="statPercent" class="text-3xl md:text-4xl font-extrabold mt-2 text-emerald-400">0%</p>
+        <div class="reveal glass glass-card rounded-2xl p-4 sm:p-5" style="transition-delay: 260ms;">
+          <p class="text-slate-400 text-[10px] sm:text-xs font-semibold uppercase tracking-wider">Partisipasi</p>
+          <p id="statPercent" class="text-2xl sm:text-3xl md:text-4xl font-extrabold mt-1.5 sm:mt-2 text-emerald-400">0%</p>
           <div class="w-full bg-slate-700/60 rounded-full h-2 mt-2 overflow-hidden">
-            <div id="progressBar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-2 rounded-full transition-all duration-700" style="width: 0%"></div>
+            <div id="progressBar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-2 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
           </div>
         </div>
       </div>
 
       <!-- Area Grafik Multi-Jabatan & Daftar Suara Masuk -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Grafik Utama (Gambar 2) -->
-        <div class="glass rounded-2xl p-6 lg:col-span-2 flex flex-col">
-          <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <!-- Grafik Utama -->
+        <div class="reveal glass glass-card rounded-2xl p-4 sm:p-6 lg:col-span-2 flex flex-col">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
             <div>
-              <h2 class="text-lg font-bold text-white">Grafik Perolehan Suara</h2>
+              <h2 class="text-base sm:text-lg font-bold text-white">Grafik Perolehan Suara</h2>
               <p id="activeCategoryLabel" class="text-xs text-sky-400 font-semibold mt-0.5">Jabatan: Ketua</p>
             </div>
-            <div class="flex gap-2">
-              <button onclick="fetchData()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition">
-                ↻ Refresh
+            <div class="flex w-full sm:w-auto gap-2">
+              <button onclick="fetchData(true)" class="btn-anim flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center justify-center gap-1">
+                <span id="refreshIcon" class="inline-block transition-transform duration-500">↻</span> Refresh
               </button>
-              <button onclick="celebrateWinner()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-90 text-xs font-bold text-white shadow-md transition">
+              <button onclick="celebrateWinner()" class="btn-anim flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-xs font-bold text-white shadow-md shadow-orange-500/20 text-center">
                 🎉 Umumkan Pemenang
               </button>
             </div>
           </div>
 
-          <!-- Tombol Filter Jabatan -->
-          <div class="flex flex-wrap gap-2 mb-5">
-            <button onclick="selectCategory('Ketua')" data-cat="Ketua" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white transition">Ketua</button>
-            <button onclick="selectCategory('Sekretaris 1')" data-cat="Sekretaris 1" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition">Sekretaris 1</button>
-            <button onclick="selectCategory('Sekretaris 2')" data-cat="Sekretaris 2" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition">Sekretaris 2</button>
-            <button onclick="selectCategory('Bendahara 1')" data-cat="Bendahara 1" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition">Bendahara 1</button>
-            <button onclick="selectCategory('Bendahara 2')" data-cat="Bendahara 2" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition">Bendahara 2</button>
+          <!-- Tombol Filter Jabatan (bisa digeser ke samping di HP) -->
+          <div class="flex overflow-x-auto no-scrollbar gap-2 mb-4 sm:mb-5 pb-1">
+            <button onclick="selectCategory('Ketua')" data-cat="Ketua" class="btn-anim cat-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white shadow-md shadow-sky-500/25">Ketua</button>
+            <button onclick="selectCategory('Sekretaris 1')" data-cat="Sekretaris 1" class="btn-anim cat-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">Sekretaris 1</button>
+            <button onclick="selectCategory('Sekretaris 2')" data-cat="Sekretaris 2" class="btn-anim cat-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">Sekretaris 2</button>
+            <button onclick="selectCategory('Bendahara 1')" data-cat="Bendahara 1" class="btn-anim cat-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">Bendahara 1</button>
+            <button onclick="selectCategory('Bendahara 2')" data-cat="Bendahara 2" class="btn-anim cat-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white">Bendahara 2</button>
           </div>
 
-          <div class="relative flex-1 min-h-[300px]">
+          <div class="relative flex-1 min-h-[240px] sm:min-h-[300px]">
             <canvas id="voteChart"></canvas>
           </div>
         </div>
 
-        <!-- Daftar Nama yang Sudah Memilih (Gambar 3) -->
-        <div class="glass rounded-2xl p-6 flex flex-col">
+        <!-- Daftar Nama yang Sudah Memilih -->
+        <div class="reveal glass glass-card rounded-2xl p-4 sm:p-6 flex flex-col">
           <div class="flex justify-between items-center mb-4">
-            <h2 class="text-lg font-bold text-white">Suara Masuk</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white">Suara Masuk</h2>
             <span id="voterCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-400">0 Pemilih</span>
           </div>
-          <div id="votersList" class="space-y-2.5 max-h-[370px] overflow-y-auto pr-1 custom-scroll">
+          <div id="votersList" class="space-y-2.5 max-h-[320px] sm:max-h-[370px] overflow-y-auto pr-1 custom-scroll">
             <!-- Diisi otomatis oleh JavaScript -->
           </div>
         </div>
@@ -144,38 +198,38 @@
     </main>
 
     <!-- TAB 2: FORM VOTE -->
-    <section id="section-form" class="hidden">
-      <div class="glass rounded-2xl p-6 text-center">
-        <h2 class="text-xl font-bold mb-2">Formulir Pemilihan Ketua Muda-Mudi</h2>
-        <p class="text-slate-400 text-sm mb-6">Silakan gunakan tombol di bawah ini untuk memberikan suara Anda melalui Google Form resmi.</p>
+    <section id="section-form" class="hidden tab-pane">
+      <div class="glass rounded-2xl p-6 sm:p-8 text-center">
+        <h2 class="text-lg sm:text-xl font-bold mb-2">Formulir Pemilihan Ketua Muda-Mudi</h2>
+        <p class="text-slate-400 text-xs sm:text-sm mb-6">Silakan gunakan tombol di bawah ini untuk memberikan suara Anda melalui Google Form resmi.</p>
         <a id="formLinkBtn" href="https://docs.google.com/forms/d/1vB4zrOi8F6_oRLhDKRdw57SDjvIHBesKOj9euZeJqGM/viewform" target="_blank"
-          class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:opacity-90 font-bold text-white shadow-lg shadow-sky-500/25 transition">
+          class="btn-anim inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:opacity-95 font-bold text-sm sm:text-base text-white shadow-lg shadow-sky-500/25">
           Buka Google Form Pemilihan ↗
         </a>
-        <div class="mt-6 text-xs text-slate-500">
+        <div class="mt-6 text-[11px] sm:text-xs text-slate-500">
           *Pastikan Anda sudah login akun Google dan hanya dapat memberikan suara sebanyak 1 kali.
         </div>
       </div>
     </section>
 
     <!-- TAB 3: PENGATURAN ADMIN -->
-    <section id="section-settings" class="hidden">
-      <div class="glass rounded-2xl p-6 max-w-2xl mx-auto">
-        <h2 class="text-xl font-bold mb-4">Pengaturan Koneksi Spreadsheet</h2>
+    <section id="section-settings" class="hidden tab-pane">
+      <div class="glass rounded-2xl p-5 sm:p-6 max-w-2xl mx-auto">
+        <h2 class="text-lg sm:text-xl font-bold mb-4">Pengaturan Koneksi Spreadsheet</h2>
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-semibold text-slate-300 mb-1">URL Google Apps Script (Web App API)</label>
+            <label class="block text-xs sm:text-sm font-semibold text-slate-300 mb-1">URL Google Apps Script (Web App API)</label>
             <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-              class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-500" />
-            <p class="text-xs text-slate-500 mt-1">Kosongkan jika ingin mencoba dalam Mode Simulasi.</p>
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-xs sm:text-sm focus:outline-none focus:border-sky-500 transition" />
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Kosongkan jika ingin mencoba dalam Mode Simulasi.</p>
           </div>
           <div>
-            <label class="block text-sm font-semibold text-slate-300 mb-1">Total DPT (Jumlah Pemilih)</label>
+            <label class="block text-xs sm:text-sm font-semibold text-slate-300 mb-1">Total DPT (Jumlah Pemilih)</label>
             <input id="dptInput" type="number" value="35"
-              class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-500" />
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-xs sm:text-sm focus:outline-none focus:border-sky-500 transition" />
           </div>
           <div class="flex gap-3 pt-2">
-            <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition">
+            <button onclick="saveSettings()" class="btn-anim w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/20">
               Simpan & Hubungkan
             </button>
           </div>
@@ -190,11 +244,23 @@
     let activeCategory = 'Ketua';
     let lastData = null;
     let voteChart = null;
+    let refreshAngle = 0;
 
     const colors = ['#38bdf8', '#818cf8', '#34d399', '#fbbf24', '#f87171', '#c084fc'];
 
     document.getElementById('apiUrlInput').value = apiUrl;
     document.getElementById('dptInput').value = totalDpt;
+
+    // Intersection Observer untuk animasi scroll
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
     // Data simulasi awal
     const simData = {
@@ -216,11 +282,18 @@
 
     function switchTab(tab) {
       ['live', 'form', 'settings'].forEach(t => {
-        document.getElementById('section-' + t).classList.add('hidden');
-        document.getElementById('tab-' + t).className = 'px-4 py-2 rounded-xl text-sm font-semibold glass text-slate-300 hover:text-white transition';
+        const sec = document.getElementById('section-' + t);
+        sec.classList.add('hidden');
+        document.getElementById('tab-' + t).className = 'btn-anim px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass text-slate-300 hover:text-white text-center';
       });
-      document.getElementById('section-' + tab).classList.remove('hidden');
-      document.getElementById('tab-' + tab).className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-sky-500 text-white shadow-lg shadow-sky-500/25 transition';
+      const activeSec = document.getElementById('section-' + tab);
+      activeSec.classList.remove('hidden');
+      // Re-trigger animasi tab
+      activeSec.classList.remove('tab-pane');
+      void activeSec.offsetWidth;
+      activeSec.classList.add('tab-pane');
+
+      document.getElementById('tab-' + tab).className = 'btn-anim px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-white shadow-lg shadow-sky-500/25 text-center';
     }
 
     function selectCategory(cat) {
@@ -228,9 +301,9 @@
       document.getElementById('activeCategoryLabel').textContent = 'Jabatan: ' + cat;
       document.querySelectorAll('.cat-btn').forEach(btn => {
         if (btn.dataset.cat === cat) {
-          btn.className = 'cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white transition';
+          btn.className = 'btn-anim cat-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white shadow-md shadow-sky-500/25';
         } else {
-          btn.className = 'cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition';
+          btn.className = 'btn-anim cat-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white';
         }
       });
       if (lastData) {
@@ -244,7 +317,7 @@
       localStorage.setItem('voting_api_url', apiUrl);
       localStorage.setItem('voting_total_dpt', totalDpt);
       switchTab('live');
-      fetchData();
+      fetchData(true);
     }
 
     function initOrUpdateChart(candidates) {
@@ -267,7 +340,7 @@
               label: 'Jumlah Suara',
               data: data,
               backgroundColor: bgColors,
-              borderRadius: 12,
+              borderRadius: 10,
               borderSkipped: false,
               barPercentage: 0.6
             }]
@@ -275,24 +348,24 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            animation: { duration: 800, easing: 'easeOutQuart' },
+            animation: { duration: 850, easing: 'easeOutBack' },
             plugins: {
               legend: { display: false },
               tooltip: {
                 backgroundColor: '#0f172a',
                 padding: 12,
-                titleFont: { size: 14 },
-                bodyFont: { size: 14, weight: 'bold' }
+                titleFont: { size: 13 },
+                bodyFont: { size: 13, weight: 'bold' }
               }
             },
             scales: {
               y: {
                 beginAtZero: true,
-                ticks: { color: '#94a3b8', stepSize: 1, precision: 0 },
+                ticks: { color: '#94a3b8', stepSize: 1, precision: 0, font: { size: 11 } },
                 grid: { color: 'rgba(148, 163, 184, 0.1)' }
               },
               x: {
-                ticks: { color: '#e2e8f0', font: { weight: 'bold', size: 13 } },
+                ticks: { color: '#e2e8f0', font: { weight: 'bold', size: 12 } },
                 grid: { display: false }
               }
             }
@@ -315,7 +388,6 @@
       document.getElementById('lastUpdated').textContent = 'Update: ' + (data.updatedAt || '-');
       document.getElementById('statusText').textContent = isLive ? 'Terhubung ke Spreadsheet (Live)' : 'Mode Simulasi Aktif';
 
-      // Update daftar nama pemilih di kolom kanan (Suara Masuk)
       const voters = data.voters || [];
       document.getElementById('voterCountBadge').textContent = voters.length + ' Pemilih';
       const listEl = document.getElementById('votersList');
@@ -323,22 +395,27 @@
         listEl.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">Belum ada suara masuk.</p>`;
       } else {
         listEl.innerHTML = voters.map((v, idx) => `
-          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+          <div style="animation-delay: ${Math.min(idx * 45, 450)}ms;" class="voter-item flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-sky-500/40 transition-colors">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-bold bg-emerald-500/20 text-emerald-400">✓</span>
-              <span class="font-semibold text-sm text-white truncate">${v.name}</span>
+              <span class="font-semibold text-xs sm:text-sm text-white truncate">${v.name}</span>
             </div>
-            <span class="text-xs text-slate-400 shrink-0 ml-2">${v.time || ''}</span>
+            <span class="text-[11px] sm:text-xs text-slate-400 shrink-0 ml-2">${v.time || ''}</span>
           </div>
         `).join('');
       }
 
-      // Update grafik sesuai jabatan yang sedang dipilih
       const catData = (data.results && data.results[activeCategory]) ? data.results[activeCategory] : [];
       initOrUpdateChart(catData);
     }
 
-    async function fetchData() {
+    async function fetchData(isManual = false) {
+      if (isManual) {
+        refreshAngle += 360;
+        const icon = document.getElementById('refreshIcon');
+        if (icon) icon.style.transform = `rotate(${refreshAngle}deg)`;
+      }
+
       if (!apiUrl) {
         renderUI(simData, false);
         return;
@@ -356,7 +433,11 @@
     }
 
     function celebrateWinner() {
-      confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+      confetti({
+        particleCount: 130,
+        spread: 85,
+        origin: { y: 0.6 }
+      });
     }
 
     fetchData();
