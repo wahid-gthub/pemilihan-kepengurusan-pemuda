@@ -28,21 +28,21 @@
       70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
       100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
+    /* Custom scrollbar untuk daftar suara masuk */
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 99px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 99px; }
   </style>
 </head>
 <body class="p-4 md:p-8">
 
   <div class="max-w-6xl mx-auto">
-    <!-- Header -->
+    <!-- Header (Tetap dipertahankan) -->
     <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-      <!-- Logo + Judul -->
       <div class="flex items-center gap-4 md:gap-5">
-        <!-- Logo Pemuda -->
         <div class="shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-full bg-white/95 p-1.5 shadow-lg shadow-sky-500/15 ring-2 ring-sky-400/30 flex items-center justify-center">
           <img src="LOGO PEMUDA 4K.png" alt="Logo Pemuda Pemudi RT 05 Tempelan" class="w-full h-full object-contain rounded-full" />
         </div>
-
-        <!-- Blok Status & Judul -->
         <div>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-2">
             <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
@@ -71,11 +71,11 @@
 
     <!-- TAB 1: LIVE RESULT -->
     <main id="section-live">
-      <!-- Quick Stats -->
+      <!-- Quick Stats (Tetap dipertahankan) -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="glass rounded-2xl p-5">
           <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Total DPT</p>
-          <p id="statDpt" class="text-3xl md:text-4xl font-extrabold mt-2 text-white">24</p>
+          <p id="statDpt" class="text-3xl md:text-4xl font-extrabold mt-2 text-white">35</p>
           <p class="text-xs text-slate-500 mt-1">Daftar Pemilih Tetap</p>
         </div>
         <div class="glass rounded-2xl p-5">
@@ -85,7 +85,7 @@
         </div>
         <div class="glass rounded-2xl p-5">
           <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Belum Memilih</p>
-          <p id="statRemaining" class="text-3xl md:text-4xl font-extrabold mt-2 text-amber-400">24</p>
+          <p id="statRemaining" class="text-3xl md:text-4xl font-extrabold mt-2 text-amber-400">35</p>
           <p class="text-xs text-slate-500 mt-1">Menunggu partisipasi</p>
         </div>
         <div class="glass rounded-2xl p-5">
@@ -97,12 +97,15 @@
         </div>
       </div>
 
-      <!-- Area Grafik & Peringkat -->
+      <!-- Area Grafik Multi-Jabatan & Daftar Suara Masuk -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Grafik Utama -->
+        <!-- Grafik Utama (Gambar 2) -->
         <div class="glass rounded-2xl p-6 lg:col-span-2 flex flex-col">
           <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-            <h2 class="text-lg font-bold text-white">Grafik Perolehan Suara</h2>
+            <div>
+              <h2 class="text-lg font-bold text-white">Grafik Perolehan Suara</h2>
+              <p id="activeCategoryLabel" class="text-xs text-sky-400 font-semibold mt-0.5">Jabatan: Ketua</p>
+            </div>
             <div class="flex gap-2">
               <button onclick="fetchData()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition">
                 ↻ Refresh
@@ -112,15 +115,28 @@
               </button>
             </div>
           </div>
+
+          <!-- Tombol Filter Jabatan -->
+          <div class="flex flex-wrap gap-2 mb-5">
+            <button onclick="selectCategory('Ketua')" data-cat="Ketua" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white transition">Ketua</button>
+            <button onclick="selectCategory('Sekretaris 1')" data-cat="Sekretaris 1" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition">Sekretaris 1</button>
+            <button onclick="selectCategory('Sekretaris 2')" data-cat="Sekretaris 2" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition">Sekretaris 2</button>
+            <button onclick="selectCategory('Bendahara 1')" data-cat="Bendahara 1" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition">Bendahara 1</button>
+            <button onclick="selectCategory('Bendahara 2')" data-cat="Bendahara 2" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition">Bendahara 2</button>
+          </div>
+
           <div class="relative flex-1 min-h-[300px]">
             <canvas id="voteChart"></canvas>
           </div>
         </div>
 
-        <!-- Daftar Peringkat Kandidat -->
-        <div class="glass rounded-2xl p-6">
-          <h2 class="text-lg font-bold text-white mb-4">Peringkat Sementara</h2>
-          <div id="leaderboard" class="space-y-4">
+        <!-- Daftar Nama yang Sudah Memilih (Gambar 3) -->
+        <div class="glass rounded-2xl p-6 flex flex-col">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-bold text-white">Suara Masuk</h2>
+            <span id="voterCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-400">0 Pemilih</span>
+          </div>
+          <div id="votersList" class="space-y-2.5 max-h-[370px] overflow-y-auto pr-1 custom-scroll">
             <!-- Diisi otomatis oleh JavaScript -->
           </div>
         </div>
@@ -155,15 +171,12 @@
           </div>
           <div>
             <label class="block text-sm font-semibold text-slate-300 mb-1">Total DPT (Jumlah Pemilih)</label>
-            <input id="dptInput" type="number" value="24"
+            <input id="dptInput" type="number" value="35"
               class="w-full px-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-500" />
           </div>
           <div class="flex gap-3 pt-2">
             <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition">
               Simpan & Hubungkan
-            </button>
-            <button onclick="simulateRandomVote()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition">
-              + Simulasi 1 Suara
             </button>
           </div>
         </div>
@@ -172,36 +185,62 @@
   </div>
 
   <script>
-    // Konfigurasi awal
     let apiUrl = localStorage.getItem('voting_api_url') || '';
-    let totalDpt = parseInt(localStorage.getItem('voting_total_dpt') || '24', 10);
+    let totalDpt = parseInt(localStorage.getItem('voting_total_dpt') || '35', 10);
+    let activeCategory = 'Ketua';
+    let lastData = null;
     let voteChart = null;
-
-    // Data simulasi awal jika API belum dipasang
-    let simData = [
-      { name: 'Kandidat 01', votes: 8 },
-      { name: 'Kandidat 02', votes: 6 },
-      { name: 'Kandidat 03', votes: 4 }
-    ];
 
     const colors = ['#38bdf8', '#818cf8', '#34d399', '#fbbf24', '#f87171', '#c084fc'];
 
     document.getElementById('apiUrlInput').value = apiUrl;
     document.getElementById('dptInput').value = totalDpt;
 
+    // Data simulasi awal
+    const simData = {
+      updatedAt: new Date().toLocaleTimeString('id-ID'),
+      totalVotes: 3,
+      results: {
+        "Ketua": [{ name: "Kandidat A", votes: 2 }, { name: "Kandidat B", votes: 1 }],
+        "Sekretaris 1": [{ name: "Kandidat C", votes: 2 }, { name: "Kandidat D", votes: 1 }],
+        "Sekretaris 2": [{ name: "Kandidat E", votes: 3 }],
+        "Bendahara 1": [{ name: "Kandidat F", votes: 2 }, { name: "Kandidat G", votes: 1 }],
+        "Bendahara 2": [{ name: "Kandidat H", votes: 1 }, { name: "Kandidat I", votes: 2 }]
+      },
+      voters: [
+        { name: "Danang", time: "06:54" },
+        { name: "Contoh Pemilih 2", time: "06:50" },
+        { name: "Contoh Pemilih 1", time: "06:45" }
+      ]
+    };
+
     function switchTab(tab) {
       ['live', 'form', 'settings'].forEach(t => {
         document.getElementById('section-' + t).classList.add('hidden');
-        const btn = document.getElementById('tab-' + t);
-        btn.className = 'px-4 py-2 rounded-xl text-sm font-semibold glass text-slate-300 hover:text-white transition';
+        document.getElementById('tab-' + t).className = 'px-4 py-2 rounded-xl text-sm font-semibold glass text-slate-300 hover:text-white transition';
       });
       document.getElementById('section-' + tab).classList.remove('hidden');
       document.getElementById('tab-' + tab).className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-sky-500 text-white shadow-lg shadow-sky-500/25 transition';
     }
 
+    function selectCategory(cat) {
+      activeCategory = cat;
+      document.getElementById('activeCategoryLabel').textContent = 'Jabatan: ' + cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white transition';
+        } else {
+          btn.className = 'cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white transition';
+        }
+      });
+      if (lastData) {
+        initOrUpdateChart(lastData.results[activeCategory] || []);
+      }
+    }
+
     function saveSettings() {
       apiUrl = document.getElementById('apiUrlInput').value.trim();
-      totalDpt = parseInt(document.getElementById('dptInput').value, 10) || 24;
+      totalDpt = parseInt(document.getElementById('dptInput').value, 10) || 35;
       localStorage.setItem('voting_api_url', apiUrl);
       localStorage.setItem('voting_total_dpt', totalDpt);
       switchTab('live');
@@ -210,9 +249,9 @@
 
     function initOrUpdateChart(candidates) {
       const ctx = document.getElementById('voteChart').getContext('2d');
-      const labels = candidates.map(c => c.name);
-      const data = candidates.map(c => c.votes);
-      const bgColors = candidates.map((_, i) => colors[i % colors.length]);
+      const labels = candidates.length ? candidates.map(c => c.name) : ['Belum ada suara'];
+      const data = candidates.length ? candidates.map(c => c.votes) : [0];
+      const bgColors = candidates.length ? candidates.map((_, i) => colors[i % colors.length]) : ['#334155'];
 
       if (voteChart) {
         voteChart.data.labels = labels;
@@ -230,16 +269,13 @@
               backgroundColor: bgColors,
               borderRadius: 12,
               borderSkipped: false,
-              barPercentage: 0.65
+              barPercentage: 0.6
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            animation: {
-              duration: 900,
-              easing: 'easeOutQuart'
-            },
+            animation: { duration: 800, easing: 'easeOutQuart' },
             plugins: {
               legend: { display: false },
               tooltip: {
@@ -252,7 +288,7 @@
             scales: {
               y: {
                 beginAtZero: true,
-                ticks: { color: '#94a3b8', stepSize: 1 },
+                ticks: { color: '#94a3b8', stepSize: 1, precision: 0 },
                 grid: { color: 'rgba(148, 163, 184, 0.1)' }
               },
               x: {
@@ -265,7 +301,9 @@
       }
     }
 
-    function renderUI(candidates, totalVotes, updatedAt, isLive) {
+    function renderUI(data, isLive) {
+      lastData = data;
+      const totalVotes = data.totalVotes || 0;
       const remaining = Math.max(0, totalDpt - totalVotes);
       const percent = totalDpt > 0 ? Math.min(100, Math.round((totalVotes / totalDpt) * 100)) : 0;
 
@@ -274,46 +312,42 @@
       document.getElementById('statRemaining').textContent = remaining;
       document.getElementById('statPercent').textContent = percent + '%';
       document.getElementById('progressBar').style.width = percent + '%';
-      document.getElementById('lastUpdated').textContent = 'Update: ' + updatedAt;
+      document.getElementById('lastUpdated').textContent = 'Update: ' + (data.updatedAt || '-');
       document.getElementById('statusText').textContent = isLive ? 'Terhubung ke Spreadsheet (Live)' : 'Mode Simulasi Aktif';
 
-      const sorted = [...candidates].sort((a, b) => b.votes - a.votes);
-      const lb = document.getElementById('leaderboard');
-      lb.innerHTML = sorted.map((c, idx) => {
-        const share = totalVotes > 0 ? Math.round((c.votes / totalVotes) * 100) : 0;
-        const barColor = colors[idx % colors.length];
-        return `
-          <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800">
-            <div class="flex justify-between items-center mb-1.5">
-              <div class="flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold bg-slate-800 text-sky-400">#${idx + 1}</span>
-                <span class="font-bold text-sm text-white">${c.name}</span>
-              </div>
-              <span class="font-extrabold text-sm text-white">${c.votes} <span class="text-xs font-normal text-slate-400">(${share}%)</span></span>
+      // Update daftar nama pemilih di kolom kanan (Suara Masuk)
+      const voters = data.voters || [];
+      document.getElementById('voterCountBadge').textContent = voters.length + ' Pemilih';
+      const listEl = document.getElementById('votersList');
+      if (voters.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">Belum ada suara masuk.</p>`;
+      } else {
+        listEl.innerHTML = voters.map((v, idx) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-bold bg-emerald-500/20 text-emerald-400">✓</span>
+              <span class="font-semibold text-sm text-white truncate">${v.name}</span>
             </div>
-            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-              <div class="h-2 rounded-full transition-all duration-700" style="width: ${share}%; background-color: ${barColor}"></div>
-            </div>
+            <span class="text-xs text-slate-400 shrink-0 ml-2">${v.time || ''}</span>
           </div>
-        `;
-      }).join('');
+        `).join('');
+      }
 
-      initOrUpdateChart(sorted);
+      // Update grafik sesuai jabatan yang sedang dipilih
+      const catData = (data.results && data.results[activeCategory]) ? data.results[activeCategory] : [];
+      initOrUpdateChart(catData);
     }
 
     async function fetchData() {
       if (!apiUrl) {
-        const total = simData.reduce((s, c) => s + c.votes, 0);
-        const time = new Date().toLocaleTimeString('id-ID');
-        renderUI(simData, total, time, false);
+        renderUI(simData, false);
         return;
       }
-
       try {
         const res = await fetch(apiUrl + '?t=' + Date.now());
         const json = await res.json();
         if (json.status === 'success') {
-          renderUI(json.candidates, json.totalVotes, json.updatedAt, true);
+          renderUI(json, true);
         }
       } catch (err) {
         console.error('Gagal mengambil data:', err);
@@ -321,21 +355,10 @@
       }
     }
 
-    function simulateRandomVote() {
-      const idx = Math.floor(Math.random() * simData.length);
-      simData[idx].votes += 1;
-      fetchData();
-    }
-
     function celebrateWinner() {
-      confetti({
-        particleCount: 120,
-        spread: 80,
-        origin: { y: 0.6 }
-      });
+      confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
     }
 
-    // Load pertama & auto-refresh setiap 10 detik
     fetchData();
     setInterval(fetchData, 10000);
   </script>
