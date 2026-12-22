@@ -215,22 +215,56 @@
     <!-- TAB 3: PENGATURAN ADMIN -->
     <section id="section-settings" class="hidden tab-pane">
       <div class="glass rounded-2xl p-5 sm:p-6 max-w-2xl mx-auto">
-        <h2 class="text-lg sm:text-xl font-bold mb-4">Pengaturan Koneksi Spreadsheet</h2>
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg sm:text-xl font-bold">Pengaturan Koneksi Spreadsheet</h2>
+          <span id="adminBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            🔒 Terkunci
+          </span>
+        </div>
+
         <div class="space-y-4">
           <div>
             <label class="block text-xs sm:text-sm font-semibold text-slate-300 mb-1">URL Google Apps Script (Web App API)</label>
-            <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-xs sm:text-sm focus:outline-none focus:border-sky-500 transition" />
+            <input id="apiUrlInput" type="url" disabled placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-xs sm:text-sm focus:outline-none focus:border-sky-500 transition disabled:opacity-60 disabled:cursor-not-allowed" />
             <p class="text-[11px] sm:text-xs text-slate-500 mt-1">Kosongkan jika ingin mencoba dalam Mode Simulasi.</p>
           </div>
           <div>
             <label class="block text-xs sm:text-sm font-semibold text-slate-300 mb-1">Total DPT (Jumlah Pemilih)</label>
-            <input id="dptInput" type="number" value="35"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-xs sm:text-sm focus:outline-none focus:border-sky-500 transition" />
+            <input id="dptInput" type="number" disabled value="35"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-white text-xs sm:text-sm focus:outline-none focus:border-sky-500 transition disabled:opacity-60 disabled:cursor-not-allowed" />
           </div>
-          <div class="flex gap-3 pt-2">
-            <button onclick="saveSettings()" class="btn-anim w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/20">
+
+          <!-- Form Login Password Admin (Muncul saat tombol ditekan) -->
+          <div id="adminLoginBox" class="hidden pt-2 border-t border-slate-700/60">
+            <label class="block text-xs sm:text-sm font-semibold text-amber-300 mb-1.5">Masukkan Password Admin</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="adminPassInput" type="password" placeholder="Masukkan password..."
+                onkeydown="if(event.key==='Enter') verifyAdminPassword()"
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-amber-500/40 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400 transition" />
+              <button onclick="verifyAdminPassword()" class="btn-anim px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm">
+                Buka Akses
+              </button>
+              <button onclick="cancelAdminLogin()" class="btn-anim px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm">
+                Batal
+              </button>
+            </div>
+            <p id="adminErrorMsg" class="hidden text-xs text-rose-400 font-semibold mt-1.5">Password salah! Akses ditolak.</p>
+          </div>
+
+          <!-- Tombol Aksi -->
+          <div class="flex flex-wrap gap-3 pt-2">
+            <!-- Tombol awal sebelum login admin -->
+            <button id="btnAdminLogin" onclick="openAdminLogin()" class="btn-anim w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/20">
+              Masuk sebagai Admin
+            </button>
+
+            <!-- Tombol setelah login admin berhasil -->
+            <button id="btnSaveSettings" onclick="saveSettings()" class="hidden btn-anim w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/20">
               Simpan & Hubungkan
+            </button>
+            <button id="btnLockAdmin" onclick="lockAdmin()" class="hidden btn-anim w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm">
+              Kunci Kembali
             </button>
           </div>
         </div>
@@ -313,6 +347,61 @@
     }
 
     function saveSettings() {
+      if (!isAdminUnlocked) {
+        openAdminLogin();
+        return;
+      }
+      apiUrl = document.getElementById('apiUrlInput').value.trim();
+      totalDpt = parseInt(document.getElementById('dptInput').value, 10) || 35;
+      localStorage.setItem('voting_api_url', apiUrl);
+      localStorage.setItem('voting_total_dpt', totalDpt);
+      lockAdmin();
+      switchTab('live');
+      fetchData(true);
+    }
+
+    function cancelAdminLogin() {
+      document.getElementById('adminLoginBox').classList.add('hidden');
+      document.getElementById('btnAdminLogin').classList.remove('hidden');
+      document.getElementById('adminErrorMsg').classList.add('hidden');
+    }
+
+    function verifyAdminPassword() {
+      const entered = document.getElementById('adminPassInput').value.trim();
+      const errMsg = document.getElementById('adminErrorMsg');
+
+      if (entered === ADMIN_PASSWORD) {
+        isAdminUnlocked = true;
+        errMsg.classList.add('hidden');
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('apiUrlInput').disabled = false;
+        document.getElementById('dptInput').disabled = false;
+        document.getElementById('btnSaveSettings').classList.remove('hidden');
+        document.getElementById('btnLockAdmin').classList.remove('hidden');
+
+        const badge = document.getElementById('adminBadge');
+        badge.textContent = '🔓 Mode Admin';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      } else {
+        errMsg.classList.remove('hidden');
+        document.getElementById('adminPassInput').value = '';
+        document.getElementById('adminPassInput').focus();
+      }
+    }
+
+    function lockAdmin() {
+      isAdminUnlocked = false;
+      document.getElementById('apiUrlInput').disabled = true;
+      document.getElementById('dptInput').disabled = true;
+      document.getElementById('btnSaveSettings').classList.add('hidden');
+      document.getElementById('btnLockAdmin').classList.add('hidden');
+      document.getElementById('adminLoginBox').classList.add('hidden');
+      document.getElementById('btnAdminLogin').classList.remove('hidden');
+
+      const badge = document.getElementById('adminBadge');
+      badge.textContent = '🔒 Terkunci';
+      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+    }
       apiUrl = document.getElementById('apiUrlInput').value.trim();
       totalDpt = parseInt(document.getElementById('dptInput').value, 10) || 35;
       localStorage.setItem('voting_api_url', apiUrl);
