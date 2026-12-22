@@ -346,6 +346,61 @@
       }
     }
 
+    const ADMIN_PASSWORD = '209059';
+    let isAdminUnlocked = false;
+
+    function openAdminLogin() {
+      document.getElementById('btnAdminLogin').classList.add('hidden');
+      document.getElementById('adminLoginBox').classList.remove('hidden');
+      document.getElementById('adminErrorMsg').classList.add('hidden');
+      const passInput = document.getElementById('adminPassInput');
+      passInput.value = '';
+      passInput.focus();
+    }
+
+    function cancelAdminLogin() {
+      document.getElementById('adminLoginBox').classList.add('hidden');
+      document.getElementById('btnAdminLogin').classList.remove('hidden');
+      document.getElementById('adminErrorMsg').classList.add('hidden');
+    }
+
+    function verifyAdminPassword() {
+      const entered = document.getElementById('adminPassInput').value.trim();
+      const errMsg = document.getElementById('adminErrorMsg');
+
+      if (entered === ADMIN_PASSWORD) {
+        isAdminUnlocked = true;
+        errMsg.classList.add('hidden');
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('apiUrlInput').disabled = false;
+        document.getElementById('dptInput').disabled = false;
+        document.getElementById('btnSaveSettings').classList.remove('hidden');
+        document.getElementById('btnLockAdmin').classList.remove('hidden');
+
+        const badge = document.getElementById('adminBadge');
+        badge.textContent = '🔓 Mode Admin';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      } else {
+        errMsg.classList.remove('hidden');
+        document.getElementById('adminPassInput').value = '';
+        document.getElementById('adminPassInput').focus();
+      }
+    }
+
+    function lockAdmin() {
+      isAdminUnlocked = false;
+      document.getElementById('apiUrlInput').disabled = true;
+      document.getElementById('dptInput').disabled = true;
+      document.getElementById('btnSaveSettings').classList.add('hidden');
+      document.getElementById('btnLockAdmin').classList.add('hidden');
+      document.getElementById('adminLoginBox').classList.add('hidden');
+      document.getElementById('btnAdminLogin').classList.remove('hidden');
+
+      const badge = document.getElementById('adminBadge');
+      badge.textContent = '🔒 Terkunci';
+      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+    }
+
     function saveSettings() {
       if (!isAdminUnlocked) {
         openAdminLogin();
@@ -357,6 +412,8 @@
       localStorage.setItem('voting_total_dpt', totalDpt);
       lockAdmin();
       switchTab('live');
+      fetchData(true);
+    }      switchTab('live');
       fetchData(true);
     }
 
