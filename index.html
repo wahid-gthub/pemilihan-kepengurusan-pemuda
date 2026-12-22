@@ -411,63 +411,21 @@
       localStorage.setItem('voting_api_url', apiUrl);
       localStorage.setItem('voting_total_dpt', totalDpt);
       lockAdmin();
-      switchTab('live');
-      fetchData(true);
-    }      switchTab('live');
-      fetchData(true);
-    }
-
-    function cancelAdminLogin() {
-      document.getElementById('adminLoginBox').classList.add('hidden');
-      document.getElementById('btnAdminLogin').classList.remove('hidden');
-      document.getElementById('adminErrorMsg').classList.add('hidden');
-    }
-
-    function verifyAdminPassword() {
-      const entered = document.getElementById('adminPassInput').value.trim();
-      const errMsg = document.getElementById('adminErrorMsg');
-
-      if (entered === ADMIN_PASSWORD) {
-        isAdminUnlocked = true;
-        errMsg.classList.add('hidden');
-        document.getElementById('adminLoginBox').classList.add('hidden');
-        document.getElementById('apiUrlInput').disabled = false;
-        document.getElementById('dptInput').disabled = false;
-        document.getElementById('btnSaveSettings').classList.remove('hidden');
-        document.getElementById('btnLockAdmin').classList.remove('hidden');
-
-        const badge = document.getElementById('adminBadge');
-        badge.textContent = '🔓 Mode Admin';
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-      } else {
-        errMsg.classList.remove('hidden');
-        document.getElementById('adminPassInput').value = '';
-        document.getElementById('adminPassInput').focus();
+     function saveSettings() {
+      if (!isAdminUnlocked) {
+        openAdminLogin();
+        return;
       }
-    }
-
-    function lockAdmin() {
-      isAdminUnlocked = false;
-      document.getElementById('apiUrlInput').disabled = true;
-      document.getElementById('dptInput').disabled = true;
-      document.getElementById('btnSaveSettings').classList.add('hidden');
-      document.getElementById('btnLockAdmin').classList.add('hidden');
-      document.getElementById('adminLoginBox').classList.add('hidden');
-      document.getElementById('btnAdminLogin').classList.remove('hidden');
-
-      const badge = document.getElementById('adminBadge');
-      badge.textContent = '🔒 Terkunci';
-      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30';
-    }
       apiUrl = document.getElementById('apiUrlInput').value.trim();
       totalDpt = parseInt(document.getElementById('dptInput').value, 10) || 35;
       localStorage.setItem('voting_api_url', apiUrl);
       localStorage.setItem('voting_total_dpt', totalDpt);
+      lockAdmin();
       switchTab('live');
       fetchData(true);
     }
 
-    function initOrUpdateChart(candidates) {
+      function initOrUpdateChart(candidates) {
       const ctx = document.getElementById('voteChart').getContext('2d');
       const labels = candidates.length ? candidates.map(c => c.name) : ['Belum ada suara'];
       const data = candidates.length ? candidates.map(c => c.votes) : [0];
