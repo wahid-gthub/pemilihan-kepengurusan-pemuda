@@ -240,7 +240,7 @@
 
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxlLnvsVOiiZutzwH2rXPc0Fp3z77zMT05OPGSgqzvX37NO3vSbV8FH-_xFYeED1jsK/exec';
-    let apiUrl = localStorage.getItem('voting_api_url') || '';
+    let apiUrl = DEFAULT_API_URL;
     let totalDpt = parseInt(localStorage.getItem('voting_total_dpt') || '35', 10);
     let activeCategory = 'Ketua';
     let lastData = null;
